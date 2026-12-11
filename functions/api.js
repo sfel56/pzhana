@@ -15,7 +15,7 @@ export async function onRequestGet({ request }) {
     const text = await response.text();
     let body;
     try { body = JSON.parse(text); } catch {
-      return new Response(JSON.stringify({ error: '上游返回的内容不是有效 JSON，请稍后重试。', data: [] }), { status: 502, headers });
+      return new Response(JSON.stringify({ error: '上游返回的内容不是有效 JSON，请稍后重试。', code: 'UPSTREAM_NOT_JSON', upstreamStatus: response.status, upstreamType: response.headers.get('content-type'), detail: text.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').slice(0, 800), data: [] }), { status: 502, headers });
     }
     if (Array.isArray(body.data)) body.data = body.data.filter(item => item && item.r18 === false);
     return new Response(JSON.stringify(body), { status: response.status, headers });
